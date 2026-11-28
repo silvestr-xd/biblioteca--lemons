@@ -1,0 +1,37 @@
+<section class="asignaciones">
+  <p class="eyebrow">Biblioteca Lemons · Seguridad</p><h1>{{config.titulo}}</h1>
+  @if(aviso()){<p class="mensaje exito" role="status">{{aviso()}}</p>}
+  @if(error()){<p class="mensaje error" role="status">{{error()}}</p>}
+  <div class="paneles" [attr.aria-busy]="ocupado()">
+    <section class="panel" aria-labelledby="asig-origen"><h2 id="asig-origen">Lista de {{config.origen.toLowerCase()}}</h2>
+      <form (ngSubmit)="buscarOrigen()"><label>Filtro de {{config.origen.toLowerCase()}}
+        <input type="search" name="origen" [(ngModel)]="textoOrigen" [maxlength]="modo==='usuario-roles'?150:40" [disabled]="ocupado()" placeholder="Escribe y presiona Enter"></label></form>
+      <div class="scroll"><table><thead><tr><th>Elegir</th><th>{{config.origen}}</th></tr></thead><tbody>
+        @for(e of origenes?.registros;track e.id){<tr [class.actual]="seleccion?.id===e.id">
+          <td><input type="radio" name="seleccion" [attr.aria-label]="'Seleccionar '+(e.login||e.nombre)" [checked]="seleccion?.id===e.id" [disabled]="ocupado()" (change)="elegir(e)"></td>
+          <td>{{e.nombre}} @if(e.login){<small>{{e.login}}</small>}</td>
+        </tr>} @empty {<tr><td colspan="2" class="vacio">{{ocupado()?'Cargando…':'No hay registros para este filtro.'}}</td></tr>}
+      </tbody></table></div>
+      @if(origenes;as l){<div class="pie"><small>{{l.total}} {{l.total===1?'registro':'registros'}} · Página {{l.pagina}} de {{l.totalPaginas}}</small>
+        <app-paginador [etiqueta]="'Páginas de '+config.origen" [actual]="l.pagina" [paginas]="l.totalPaginas" [ocupado]="ocupado()" (ir)="origen($event)"/></div>}
+    </section>
+    <section class="panel" aria-labelledby="asig-destino"><h2 id="asig-destino">Lista de {{config.destino.toLowerCase()}}</h2>
+      @if(seleccion;as e){<p class="contexto">{{config.seleccion}}: <strong>{{e.nombre}}</strong>@if(e.login){ · {{e.login}}}</p>}
+      <form (ngSubmit)="buscarDestino()"><label>Filtro de {{config.destino.toLowerCase()}}
+        <input type="search" name="destino" [(ngModel)]="textoDestino" maxlength="40" [disabled]="ocupado()||!seleccion" placeholder="Escribe y presiona Enter"></label>
+        <fieldset [disabled]="ocupado()||!seleccion"><legend>Asignación</legend>
+          <label><input type="radio" name="asignado" value="todos" [(ngModel)]="estado" (change)="destino()"> Todos</label>
+          <label><input type="radio" name="asignado" value="si" [(ngModel)]="estado" (change)="destino()"> Sí asignados</label>
+          <label><input type="radio" name="asignado" value="no" [(ngModel)]="estado" (change)="destino()"> No asignados</label>
+        </fieldset>
+      </form>
+      <div class="scroll"><table><thead><tr><th>Asignado</th><th>{{config.destino}}</th></tr></thead><tbody>
+        @for(e of destinos?.registros;track e.id){<tr><td><input #marca type="checkbox" [attr.aria-label]="'Asignar '+e.nombre" [checked]="!!e.asignado" [disabled]="ocupado()" (change)="marcar(e,marca)"></td><td>{{e.nombre}}</td></tr>}
+        @empty {<tr><td colspan="2" class="vacio">{{!seleccion?'Selecciona '+config.elegir+' en la primera lista.':ocupado()?'Cargando…':'No hay registros para este filtro.'}}</td></tr>}
+      </tbody></table></div>
+      @if(destinos;as l){<div class="pie"><small>{{l.total}} {{l.total===1?'registro':'registros'}} · Página {{l.pagina}} de {{l.totalPaginas}}</small>
+        <app-paginador [etiqueta]="'Páginas de '+config.destino" [actual]="l.pagina" [paginas]="l.totalPaginas" [ocupado]="ocupado()" (ir)="destino($event)"/></div>}
+      <p class="ayuda">Marca para asignar o desmarca para retirar. Cada cambio se guarda al momento.</p>
+    </section>
+  </div>
+</section>

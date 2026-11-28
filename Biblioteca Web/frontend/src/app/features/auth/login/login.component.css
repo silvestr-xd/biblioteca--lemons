@@ -1,0 +1,93 @@
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: #152b2680;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    overflow: auto
+}
+
+.dialog {
+    position: relative;
+    background: #fffef9;
+    border-radius: 16px;
+    padding: 35px;
+    width: min(100%, 430px);
+    box-shadow: 0 20px 100px #152b2640
+}
+
+.dialog h2 {
+    font: 30px Georgia, serif
+}
+
+.dialog>p:not(.eyebrow) {
+    font-size: 13px;
+    color: #708075
+}
+
+.close {
+    position: absolute;
+    right: 18px;
+    top: 15px;
+    background: none;
+    border: 0;
+    font-size: 26px
+}
+
+label {
+    display: block;
+    margin: 20px 0 8px;
+    font-size: 13px
+}
+
+input {
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #bdc9be;
+    border-radius: 5px;
+    background: white
+}
+
+.password {
+    display: flex;
+    position: relative
+}
+
+.password input {
+    padding-right: 76px
+}
+
+.password button {
+    position: absolute;
+    right: 5px;
+    top: 7px;
+    padding: 8px;
+    background: none;
+    border: 0;
+    font-size: 12px
+}
+
+.submit {
+    width: 100%
+}
+
+.cancel {
+    display: block;
+    margin: 15px auto 0;
+    border: 0;
+    background: none;
+    color: #526c5d
+}
+
+.error {
+    color: #9a2929;
+    background: #fcecec;
+    padding: 12px;
+    font-size: 13px
+}
+
+
+@media(max-width:760px){.dialog{padding:26px}}

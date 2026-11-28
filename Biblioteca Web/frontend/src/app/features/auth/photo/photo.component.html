@@ -1,0 +1,13 @@
+<div class="modal-backdrop" (keydown)="trap($event)">
+    <section class="dialog photo-dialog" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+        <button class="close" aria-label="Cerrar" [disabled]="busy()" (click)="cancel()">×</button>
+        <h2 id="photo-title">Modificar fotografía</h2>
+        <img class="photo-preview" [src]="preview() || auth.photo()" alt="Vista previa de la fotografía">
+        <label for="photo-file">Seleccionar imagen</label>
+        <input id="photo-file" type="file" accept="image/png,image/jpeg" [disabled]="busy()" (change)="select($event)">
+        <p>PNG o JPEG, hasta 2 MB.</p>
+        @if(error()){<p class="error" role="alert">{{error()}}</p>}
+        <button class="primary submit" [disabled]="busy()" (click)="save()">{{busy()?'Guardando…':'Modificar'}}</button>
+        <button class="cancel" [disabled]="busy()" (click)="cancel()">Cancelar</button>
+    </section>
+</div>

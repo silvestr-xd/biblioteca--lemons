@@ -1,0 +1,60 @@
+<h1>Biblioteca digital</h1>
+<form (ngSubmit)="buscar()">
+  <fieldset>
+    <legend>Buscar ejemplares</legend>
+    <label>Título <input name="titulo" maxlength="150" [(ngModel)]="filtros.titulo"></label>
+    <label>Autor <input name="autor" maxlength="142" [(ngModel)]="filtros.autor"></label>
+    <div class="campo">
+      <label for="consulta-area">Área</label>
+      <select id="consulta-area" name="area" [(ngModel)]="filtros.area" (change)="buscar()">
+        <option value="">Todas las áreas</option>
+        @for (op of opciones()?.areas; track op.id) { <option [value]="op.id">{{ op.nombre }}</option> }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="consulta-editorial">Editorial</label>
+      <select id="consulta-editorial" name="editorial" [(ngModel)]="filtros.editorial" (change)="buscar()">
+        <option value="">Todas las editoriales</option>
+        @for (op of opciones()?.editoriales; track op.id) { <option [value]="op.id">{{ op.nombre }}</option> }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="consulta-tipo">Tipo</label>
+      <select id="consulta-tipo" name="tipo" [(ngModel)]="filtros.tipo" (change)="buscar()">
+        <option value="">Todos los tipos</option>
+        @for (op of opciones()?.tipos; track op.id) { <option [value]="op.id">{{ op.nombre }}</option> }
+      </select>
+    </div>
+    @if (errorOpciones()) {
+      <p class="error" role="alert">{{ errorOpciones() }}</p>
+      <button type="button" (click)="cargarOpciones()">Reintentar la carga de filtros</button>
+    }
+    <div class="acciones">
+      <button type="submit">Buscar</button>
+      <button type="button" (click)="limpiar()">Limpiar filtros</button>
+    </div>
+  </fieldset>
+</form>
+
+<section class="resultados" aria-labelledby="titulo-resultados">
+  <h2 id="titulo-resultados">Resultados de búsqueda</h2>
+  @if (resultados(); as lista) {
+    <p role="status">{{ lista.total }} {{ lista.total === 1 ? 'ejemplar encontrado' : 'ejemplares encontrados' }}</p>
+    @if (lista.total) {
+      <ol [attr.start]="(lista.pagina - 1) * lista.tamanoPagina + 1">
+        @for (libro of lista.registros; track libro.codt; let i = $index) {
+          <li>
+            <span class="numero" aria-hidden="true">{{ (lista.pagina - 1) * lista.tamanoPagina + i + 1 }}</span>
+            <a [routerLink]="[baseVisor, libro.codt]" queryParamsHandling="preserve">
+              <strong>{{ libro.titulo }}</strong>
+              <span class="datos">{{ libro.autores || 'Autor sin registrar' }} · {{ libro.editorial }} · {{ libro.fecha || 'Sin fecha' }} · {{ libro.area }} · {{ libro.tipo }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+      <app-paginador [actual]="lista.pagina" [paginas]="lista.totalPaginas" (ir)="paginar($event)" />
+    }
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else { <p role="status">Buscando ejemplares…</p> }
+</section>

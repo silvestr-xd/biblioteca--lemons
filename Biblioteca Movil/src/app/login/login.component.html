@@ -1,0 +1,30 @@
+<ion-content>
+  <main class="login-layout">
+    <div class="login-card">
+      <div class="brand"><span aria-hidden="true">L</span> Biblioteca Lemons</div>
+      <h1>Iniciar sesión</h1>
+      <form (ngSubmit)="ingresar()" novalidate>
+        <ion-input
+          label="Usuario" labelPlacement="stacked" fill="outline"
+          placeholder="Ingresa tu usuario" name="usuario"
+          autocomplete="username" autocapitalize="off" [spellcheck]="false"
+          [maxlength]="15" [required]="true" [(ngModel)]="usuario"
+          [disabled]="enviando()"
+        />
+        <ion-input
+          label="Contraseña" labelPlacement="stacked" fill="outline"
+          placeholder="Ingresa tu contraseña" name="clave" type="password"
+          autocomplete="current-password" [maxlength]="128" [required]="true"
+          [(ngModel)]="clave" [disabled]="enviando()"
+        />
+
+        @if (session.aviso()) { <p class="notice" role="status">{{ session.aviso() }}</p> }
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+        <ion-button type="submit" expand="block" [disabled]="enviando()">
+          {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+        </ion-button>
+      </form>
+    </div>
+  </main>
+</ion-content>

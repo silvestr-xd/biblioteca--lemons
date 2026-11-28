@@ -1,0 +1,41 @@
+@if (auth.user()) {
+  <h1>Mis préstamos</h1>
+  @if (lista(); as datos) {
+    @if (datos.total) {
+      <p role="status">{{ datos.total }} {{ datos.total === 1 ? 'préstamo registrado' : 'préstamos registrados' }}</p>
+      <ul class="prestamos">
+        @for (prestamo of datos.registros; track prestamo.codp) {
+          <li>
+            <button class="prestamo" type="button" (click)="abrir(prestamo.codp)"
+                    [attr.aria-expanded]="seleccionado() === prestamo.codp" [attr.aria-controls]="'libros-' + prestamo.codp">
+              <span class="titulo">Préstamo {{ prestamo.codp }} <span aria-hidden="true">{{ seleccionado() === prestamo.codp ? '−' : '+' }}</span></span>
+              <span class="datos">
+                <span>Registrado el {{ prestamo.fecha | date:'dd/MM/yyyy' }}</span>
+                <span>Del {{ prestamo.fini | date:'dd/MM/yyyy' }} al {{ prestamo.ffin | date:'dd/MM/yyyy' }}</span>
+                <span>{{ prestamo.tipopres === 2 ? 'En sala' : 'A domicilio' }} · {{ prestamo.cantidad }} {{ prestamo.cantidad === 1 ? 'ejemplar' : 'ejemplares' }}</span>
+              </span>
+              <span class="estado">{{ prestamo.estado === 0 ? 'Anulado' : prestamo.pendientes > 0 ? 'Pendiente de devolución' : 'Devuelto' }}</span>
+            </button>
+            <section [id]="'libros-' + prestamo.codp" [hidden]="seleccionado() !== prestamo.codp" [attr.aria-label]="'Libros del préstamo ' + prestamo.codp">
+              @if (seleccionado() === prestamo.codp) {
+                @if (detalle(); as ficha) {
+                  <ul class="libros">
+                    @for (libro of ficha.ejemplares; track libro.codinv) {
+                      <li><strong>{{ libro.titulo }}</strong><span>Inventario {{ libro.codinv }} · {{ libro.situacion }}</span></li>
+                    } @empty { <li>Este préstamo no tiene ejemplares registrados.</li> }
+                  </ul>
+                } @else if (errorDetalle()) {
+                  <p class="error" role="alert">{{ errorDetalle() }}</p>
+                  <button type="button" class="reintentar" (click)="reintentar(prestamo.codp)">Reintentar</button>
+                } @else { <p role="status">Cargando libros…</p> }
+              }
+            </section>
+          </li>
+        }
+      </ul>
+      <app-paginador [actual]="datos.pagina" [paginas]="datos.totalPaginas" (ir)="paginar($event)" />
+    } @else { <p role="status">Todavía no tienes préstamos.</p> }
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else { <p role="status">Consultando tus préstamos…</p> }
+}

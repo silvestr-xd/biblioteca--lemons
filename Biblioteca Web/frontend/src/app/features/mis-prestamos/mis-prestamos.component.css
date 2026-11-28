@@ -1,0 +1,19 @@
+:host { display: block; max-width: 880px; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+ul { list-style: none; padding: 0; }
+.prestamos { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.prestamos > li { border: 1px solid #d9dfbb; border-radius: .6rem; overflow: hidden; background: #fffef9; }
+.prestamo { width: 100%; display: grid; gap: .6rem; padding: 1rem 1.2rem; border: 0; background: transparent; color: #243c38; text-align: left; }
+.prestamo:hover, .prestamo[aria-expanded=true] { background: #f2f1d6; }
+.prestamo:focus-visible { outline-offset: -3px; }
+.titulo { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.05rem; font-weight: 700; }
+.datos { display: grid; gap: .3rem; font-size: .9rem; line-height: 1.5; }
+.estado { font-size: .85rem; font-weight: 700; color: #31502e; }
+section { padding: 0 1.2rem 1rem; }
+.libros { margin: 0; }
+.libros li { display: grid; gap: .4rem; padding: 1rem 0; border-bottom: 1px solid #e0e5d5; overflow-wrap: anywhere; line-height: 1.4; }
+.libros li:last-child { border-bottom: 0; padding-bottom: 0; }
+.libros span { font-size: .85rem; }
+.error { color: #922c28; }
+.reintentar { border: 1px solid #aebda8; border-radius: .3rem; padding: .5rem .75rem; background: #fff; color: #31502e; }
+@media (max-width: 480px) { .prestamo { padding: .9rem; } section { padding: 0 .9rem .9rem; } }

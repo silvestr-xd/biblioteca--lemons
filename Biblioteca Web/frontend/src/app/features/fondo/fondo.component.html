@@ -1,0 +1,122 @@
+<section class="catalogo" [inert]="modal()!==null || confirmacion()!==null">
+  <div class="page-heading">
+    <div><p class="eyebrow">Biblioteca Lemons · Catálogo</p><h1>{{esTexto?'Gestión de textos':'Gestión de ejemplares'}}</h1></div>
+    @if(esTexto){<button class="primary new-record" [disabled]="ocupado() || !opciones" (click)="abrirTexto()">＋ Nuevo texto</button>}
+  </div>
+  @if(aviso()){<p class="success-message" role="status">{{aviso()}}</p>}
+  @if(error()){<p class="error-message" role="status">{{error()}} <button type="button" (click)="iniciar()">Volver a cargar</button></p>}
+  <form class="filters" (ngSubmit)="buscar()">
+    <label>Filtro<input name="filtro" [(ngModel)]="busqueda" maxlength="200" [disabled]="ocupado()" placeholder="Título o autor; presiona Enter"></label>
+    <label>Editorial<select name="editorial" [(ngModel)]="filtros.editorial" (change)="listar()" [disabled]="ocupado()"><option [ngValue]="null">Todas</option>@for(o of opciones?.editoriales;track o.id){<option [ngValue]="o.id">{{o.nombre}}</option>}</select></label>
+    <label>Área<select name="area" [(ngModel)]="filtros.area" (change)="listar()" [disabled]="ocupado()"><option [ngValue]="null">Todas</option>@for(o of opciones?.areas;track o.id){<option [ngValue]="o.id">{{o.nombre}}</option>}</select></label>
+    <label>Tipo<select name="tipo" [(ngModel)]="filtros.tipo" (change)="listar()" [disabled]="ocupado()"><option [ngValue]="null">Todos</option>@for(o of opciones?.tipos;track o.id){<option [ngValue]="o.id">{{o.nombre}}</option>}</select></label>
+    <fieldset class="state-filter" [disabled]="ocupado()"><legend>Estado de textos</legend>
+      @for(s of [['1','Activos'],['0','Bajas'],['todos','Todos']];track s[0]){
+        <label><input type="radio" name="estado" [value]="s[0]" [(ngModel)]="filtros.estado" (change)="listar()"> {{s[1]}}</label>}
+    </fieldset><button type="submit" class="sr-only" tabindex="-1">Buscar</button>
+  </form>
+  <div class="table-wrap" tabindex="0" aria-label="Listado de textos" [attr.aria-busy]="ocupado()">
+    <table><thead><tr>
+      @if(!esTexto){<th>Elegir</th>}<th>Título</th><th>Área</th><th>Editorial</th><th>Tipo</th><th>Estado</th>
+      @if(esTexto){<th title="Modificar">M</th><th title="Dar de baja">B</th><th title="Habilitar">H</th><th title="Ver e imprimir">V</th>}
+    </tr></thead><tbody>
+      @for(t of lista?.registros; track t.codt){
+        <tr [class.elegido]="seleccionado?.codt===t.codt">
+          @if(!esTexto){<td><input type="radio" name="texto-elegido" [attr.aria-label]="'Seleccionar '+t.titulo" [checked]="seleccionado?.codt===t.codt" [disabled]="ocupado()" (change)="seleccionar(t)"></td>}
+          <td class="name-cell">{{t.titulo}}</td><td>{{t.area}}</td><td>{{t.editorial}}</td><td>{{t.tipo}}</td>
+          <td><span class="state-pill" [class.down]="!t.estado">{{t.estado?'✓ Activo':'− Baja'}}</span></td>
+          @if(esTexto){
+            <td><button class="icon-button" [attr.aria-label]="'Modificar '+t.titulo" title="Modificar" [disabled]="ocupado()" (click)="abrirTexto(t)">✎</button></td>
+            <td><button class="icon-button danger" [attr.aria-label]="'Dar de baja '+t.titulo" title="Dar de baja" [disabled]="ocupado() || !t.estado" (click)="estadoTexto(t,0)">⊖</button></td>
+            <td><button class="icon-button" [attr.aria-label]="'Habilitar '+t.titulo" title="Habilitar" [disabled]="ocupado() || !!t.estado" (click)="estadoTexto(t,1)">↻</button></td>
+            <td><button class="icon-button" [attr.aria-label]="'Ver ficha de '+t.titulo" title="Ver e imprimir" [disabled]="ocupado()" (click)="abrirTexto(t,true)">▤</button></td>
+          }
+        </tr>
+      } @empty {<tr><td class="empty" [attr.colspan]="esTexto?9:6">{{ocupado()?'Cargando…':'No hay textos que coincidan con los filtros.'}}</td></tr>}
+    </tbody></table>
+  </div>
+  @if(lista;as l){<div class="list-footer"><p>{{l.total}} textos · Página {{l.pagina}} de {{l.totalPaginas}}</p>
+    <app-paginador etiqueta="Páginas de textos" [actual]="l.pagina" [paginas]="l.totalPaginas" [ocupado]="ocupado()" (ir)="listar($event)"/></div>}
+  @if(!esTexto){
+    <section class="copias"><p class="eyebrow">Inventario</p><h2>Detalle de ejemplares</h2>
+      @if(seleccionado;as t){<p class="libro-elegido">{{t.titulo}}</p>} @else {<p>Selecciona un texto del listado para administrar sus ejemplares.</p>}
+      <div class="filters">
+        <fieldset class="state-filter" [disabled]="ocupado() || !seleccionado"><legend>Estado de ejemplares</legend>
+          <label><input type="radio" name="ec" [value]="1" [(ngModel)]="estadoCopias" (change)="listarCopias()"> Activos</label>
+          <label><input type="radio" name="ec" [value]="0" [(ngModel)]="estadoCopias" (change)="listarCopias()"> Bajas</label></fieldset>
+        <button class="primary al-final" [disabled]="ocupado() || !seleccionado" (click)="abrirCopia()">＋ Nuevo ejemplar</button>
+      </div>
+      <div class="table-wrap" tabindex="0" aria-label="Ejemplares del texto seleccionado">
+        <table><thead><tr><th>N.º de inventario</th><th>Disponible</th><th>Estado</th><th>M</th><th>B</th><th>H</th></tr></thead>
+          <tbody>@for(c of copias?.registros;track c.codinv){
+            <tr><td>{{c.codinv}}</td><td>{{c.disponible?'Libre':'Ocupado'}}</td><td><span class="state-pill" [class.down]="!c.estado">{{c.estado?'✓ Activo':'− Baja'}}</span></td>
+              <td><button class="icon-button" title="Modificar" [attr.aria-label]="'Modificar ejemplar '+c.codinv" [disabled]="ocupado()" (click)="abrirCopia(c)">✎</button></td>
+              <td><button class="icon-button danger" [title]="c.disponible?'Dar de baja':'Ejemplar pendiente de devolución'" [attr.aria-label]="'Dar de baja ejemplar '+c.codinv" [disabled]="ocupado() || !c.estado || !c.disponible" (click)="estadoCopia(c,0)">⊖</button></td>
+              <td><button class="icon-button" title="Habilitar" [attr.aria-label]="'Habilitar ejemplar '+c.codinv" [disabled]="ocupado() || !!c.estado" (click)="estadoCopia(c,1)">↻</button></td></tr>
+          } @empty {<tr><td colspan="6" class="empty">{{seleccionado?'No hay ejemplares para este filtro.':'Ningún texto seleccionado.'}}</td></tr>}</tbody></table>
+      </div>
+      @if(copias;as l){<div class="list-footer"><p>{{l.total}} ejemplares · Página {{l.pagina}} de {{l.totalPaginas}}</p>
+        <app-paginador etiqueta="Páginas de ejemplares" [actual]="l.pagina" [paginas]="l.totalPaginas" [ocupado]="ocupado()" (ir)="listarCopias($event)"/></div>}
+    </section>
+  }
+</section>
+
+@if(modal()==='texto'){
+  <app-modal [title]="detalle?'Modificar texto':'Nuevo texto'" [wide]="true" [busy]="ocupado()||!!confirmacion()" (closed)="cerrar()">
+    <form #formTexto novalidate (ngSubmit)="prepararTexto(formTexto)" [inert]="!!confirmacion()"><fieldset class="form-fields" [disabled]="ocupado()">
+      @if(errorModal()){<p class="error-message" role="status">{{errorModal()}}</p>}
+      <div class="campos">
+        <label class="ancho">Título *<input name="titulo" [(ngModel)]="datos.titulo" maxlength="150" required data-first-focus></label>
+        <label>ISBN<input name="isbn" [(ngModel)]="datos.isbn" maxlength="20"></label>
+        <label>Edición<input name="edicion" type="number" min="1" step="1" [(ngModel)]="datos.edicion"></label>
+        <label>Fecha de publicación<input name="fecha" type="date" [(ngModel)]="datos.fechapub"></label>
+        <label>Área *<select name="area" [(ngModel)]="datos.coda" required><option [ngValue]="null">Selecciona un área</option>
+          @for(o of opciones?.areas;track o.id){@if(o.estado||o.id===detalle?.coda){<option [ngValue]="o.id">{{o.nombre}}</option>}}</select></label>
+        <label>Editorial *<select name="editorial" [(ngModel)]="datos.code" required><option [ngValue]="null">Selecciona una editorial</option>
+          @for(o of opciones?.editoriales;track o.id){@if(o.estado||o.id===detalle?.code){<option [ngValue]="o.id">{{o.nombre}}</option>}}</select></label>
+        <fieldset class="tipos"><legend>Tipo *</legend>
+          @for(o of opciones?.tipos;track o.id){@if(o.estado||o.id===detalle?.codtipo){
+            <label class="radio"><input type="radio" name="tipoTexto" [value]="o.id" [(ngModel)]="datos.codtipo" (ngModelChange)="archivo=null"> {{o.nombre}}</label>
+            @if(o.id===datos.codtipo && digital){<label class="archivo">Documento digital<input type="file" (change)="elegirArchivo($event)">
+              <small>{{archivo?.name || archivoPrevio || 'Selecciona un archivo de hasta 20 MB.'}}</small></label>}
+          }}</fieldset>
+        <label class="ancho">Resumen<textarea name="resumen" [(ngModel)]="datos.resumen" rows="3" maxlength="1000"></textarea></label>
+        <div class="ancho autores"><label>Autores<select name="autor" [(ngModel)]="agregarId"><option [ngValue]="null">Selecciona un autor</option>
+          @for(o of autoresDisponibles;track o.id){<option [ngValue]="o.id">{{o.nombre}}</option>}</select></label>
+          <button class="secondary" type="button" [disabled]="!agregarId" (click)="agregarAutor()">Añadir autor</button>
+          <ul>@for(id of datos.autores;track id){<li>{{nombreAutor(id)}} <button type="button" class="icon-button danger" title="Quitar autor" [attr.aria-label]="'Quitar '+nombreAutor(id)" (click)="quitarAutor(id)">×</button></li>}</ul></div>
+      </div>
+      <div class="actions"><button class="primary" type="submit">{{detalle?'Modificar':'Guardar'}}</button><button class="secondary" type="button" (click)="cerrar()">Cancelar</button></div>
+    </fieldset></form>
+  </app-modal>
+}
+@if(modal()==='copia'){
+  <app-modal [title]="invAnterior?'Modificar ejemplar':'Nuevo ejemplar'" [busy]="ocupado()||!!confirmacion()" (closed)="cerrar()">
+    <form novalidate (ngSubmit)="prepararCopia()" [inert]="!!confirmacion()"><fieldset class="form-fields form-grid" [disabled]="ocupado()">
+      @if(errorModal()){<p class="error-message" role="status">{{errorModal()}}</p>}
+      <p class="libro-elegido">{{seleccionado?.titulo}}</p>
+      @if(invAnterior){<label>Inventario anterior<input [value]="invAnterior" readonly></label>}
+      <label>{{invAnterior?'Nuevo número de inventario':'Número de inventario'}}<input name="inventario" type="number" min="1" max="2147483647" step="1" [(ngModel)]="inventario" required data-first-focus></label>
+      <div class="actions"><button class="primary" type="submit">{{invAnterior?'Modificar':'Guardar'}}</button><button class="secondary" type="button" (click)="cerrar()">Cancelar</button></div>
+    </fieldset></form>
+  </app-modal>
+}
+@if(modal()==='ficha' && detalle;as d){
+  <app-modal title="Ficha del texto" [wide]="true" [busy]="ocupado()" (closed)="cerrar()">
+    <article class="author-sheet" #fichaImprimir><p class="sheet-brand">BIBLIOTECA LEMONS · FICHA DEL TEXTO</p><h2>{{d.titulo}}</h2>
+      <dl><dt>Código</dt><dd>{{d.codt}}</dd><dt>Autores</dt><dd>@for(a of d.autores;track a.id){<div>{{a.nombre}}</div>} @empty {Sin registrar}</dd>
+        <dt>Área</dt><dd>{{d.area}}</dd><dt>Editorial</dt><dd>{{d.editorial}}</dd><dt>Tipo</dt><dd>{{d.tipo}}</dd>
+        <dt>ISBN</dt><dd>{{d.isbn||'Sin registrar'}}</dd><dt>Edición</dt><dd>{{d.edicion||'Sin registrar'}}</dd>
+        <dt>Fecha de publicación</dt><dd>{{d.fechapub||'Sin registrar'}}</dd><dt>Resumen</dt><dd>{{d.resumen||'Sin registrar'}}</dd>
+        <dt>Documento</dt><dd>{{d.docum||'Sin documento'}}</dd><dt>Estado</dt><dd>{{d.estado?'Activo':'Baja'}}</dd></dl></article>
+    @if(errorModal()){<p class="error-message">{{errorModal()}}</p>}
+    <div class="actions">@if(d.docum){<button type="button" class="secondary" [disabled]="ocupado()" (click)="descargar()">Descargar documento</button>}
+      <button type="button" class="primary" (click)="imprimir()">Imprimir</button><button type="button" class="secondary" (click)="cerrar()">Cerrar</button></div>
+  </app-modal>
+}
+@if(confirmacion();as c){
+  <app-modal [title]="c.titulo" [busy]="ocupado()" (closed)="confirmacion.set(null)">
+    <p class="confirm-text">{{c.pregunta}}</p><div class="actions"><button class="primary" [disabled]="ocupado()" (click)="aceptar()">{{ocupado()?'Guardando…':'Aceptar'}}</button>
+      <button class="secondary" data-first-focus [disabled]="ocupado()" (click)="confirmacion.set(null)">Cancelar</button></div>
+  </app-modal>
+}

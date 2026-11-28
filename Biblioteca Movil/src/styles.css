@@ -1,0 +1,92 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+
+:root {
+  color-scheme: light;
+  --ion-background-color: #f7f8ed;
+  --ion-text-color: #243825;
+  --ion-font-family: system-ui, sans-serif;
+  --ion-color-primary: #304e32;
+  --ion-color-primary-rgb: 48, 78, 50;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #29452c;
+  --ion-color-primary-tint: #456047;
+  --border: #dce1ba;
+  --surface: #fffef7;
+}
+
+ion-toolbar {
+  --background: var(--surface);
+  --border-color: var(--border);
+  --border-width: 0 0 1px;
+  --padding-end: .45rem;
+}
+
+ion-title { font-size: 1rem; padding-inline: 1rem .4rem; }
+ion-button { --border-radius: .55rem; min-height: 44px; text-transform: none; letter-spacing: 0; }
+ion-input { --highlight-color-focused: var(--ion-color-primary); }
+h1 { margin: 0 0 1.2rem; font: 400 clamp(2rem, 7vw, 2.7rem)/1.08 Georgia, serif; }
+
+.login-layout {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.login-card {
+  width: min(100%, 27rem);
+  padding: clamp(1.25rem, 6vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.brand { display: flex; align-items: center; gap: .7rem; font-weight: 700; margin-bottom: 1.45rem; }
+.brand span {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border-radius: .55rem;
+  background: var(--ion-color-primary);
+  color: #f6f1b6;
+  font: 700 1.7rem Georgia, serif;
+}
+
+.login-card form { display: grid; gap: 1rem; }
+.error, .notice { margin: 0; padding: .8rem 1rem; border-radius: .5rem; }
+.error { background: #faeae6; color: #8b2b26; }
+.notice { background: #edf0da; color: #334b34; }
+.loans-layout { width: min(100%, 38rem); margin: auto; padding: 1.6rem 1rem max(1.5rem, env(safe-area-inset-bottom)); }
+.count { margin: 0 0 .9rem; color: #4b5d49; }
+
+.loans, .books { margin: 0; padding: 0; list-style: none; }
+.loans { display: grid; gap: .8rem; }
+.loan { border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+.loan-summary {
+  display: grid;
+  gap: .35rem;
+  width: 100%;
+  padding: .9rem 1rem;
+  border: 0;
+  border-radius: .75rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.loan-summary:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 2px; }
+.loan-title { display: flex; justify-content: space-between; gap: .75rem; font-size: 1.1rem; font-weight: 700; }
+.loan-detail { padding: .7rem 1rem; border-top: 1px solid var(--border); }
+.books li { display: grid; gap: .25rem; padding: .65rem 0; overflow-wrap: anywhere; }
+.books li + li { border-top: 1px solid var(--border); }
+.books span { color: #4b5d49; font-size: .9rem; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin-top: 1rem; }
+

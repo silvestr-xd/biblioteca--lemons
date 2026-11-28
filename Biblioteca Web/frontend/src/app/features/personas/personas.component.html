@@ -1,0 +1,118 @@
+<div class="breadcrumb">Biblioteca Lemons <span>/</span> Gestión usuarios</div>
+<section class="people" [inert]="modal() !== null || confirmation() !== null" aria-labelledby="people-title">
+  <div class="page-heading"><div><p class="eyebrow">PERSONAS Y ACCESO</p><h1 id="people-title">Gestión usuarios</h1><p class="intro-text">Administra los datos y el acceso de las personas de tu biblioteca.</p></div>
+    <button class="primary new-person" type="button" [disabled]="busy()" (click)="open('person')"><span aria-hidden="true">＋</span> Nuevo personal</button>
+  </div>
+  @if(notice()){<p class="success-message" role="status">{{notice()}}</p>}
+  @if(error()){<p class="error-message" role="status">{{error()}} <button type="button" class="text-button" (click)="load(page())">Volver a cargar</button></p>}
+  <form class="filters" (ngSubmit)="filter()" novalidate>
+    <label class="search-field">Filtro por nombre y apellidos<input name="filtro" type="search" [(ngModel)]="search" maxlength="142" placeholder="Escribe y presiona Enter" [disabled]="loading()"></label>
+    <label>Tipo personal<select name="tipo" [(ngModel)]="type" (change)="filter()" [disabled]="loading()"><option value="todos">Todos</option><option value="A">Administrativos</option><option value="P">Público</option></select></label>
+    <fieldset class="state-filter" [disabled]="loading()"><legend>Estado</legend>
+      <label><input type="radio" name="estado" value="1" [(ngModel)]="state" (change)="filter()"> Activos</label>
+      <label><input type="radio" name="estado" value="0" [(ngModel)]="state" (change)="filter()"> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="state" (change)="filter()"> Todos</label>
+    </fieldset>
+    <button type="submit" class="secondary" [disabled]="loading()">Buscar</button><button type="button" class="text-button" [disabled]="loading()" (click)="reset()">Limpiar</button>
+  </form>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Lista de personas. Desplázate horizontalmente para ver todas las acciones." [attr.aria-busy]="loading()">
+    <table><caption class="sr-only">Personas registradas y opciones para gestionar sus datos y credenciales</caption>
+      <thead><tr><th scope="col">Foto</th><th scope="col">Apellidos y nombres</th><th scope="col">Estado</th><th scope="col"><abbr title="Modificar datos">M</abbr></th><th scope="col"><abbr title="Dar de baja">B</abbr></th><th scope="col"><abbr title="Habilitar">H</abbr></th><th scope="col"><abbr title="Visualizar e imprimir">V</abbr></th><th scope="col"><abbr title="Datos de acceso">K</abbr></th></tr></thead>
+      <tbody>
+        @if(loading()){<tr><td colspan="8" class="empty" role="status">Cargando personas…</td></tr>}
+        @else {
+          @for(p of people();track p.codper){
+            <tr [class.inactive]="p.estado===0">
+              <td><div class="table-photo"><app-persona-foto [id]="p.codper" [foto]="p.foto" [version]="photoVersion()" [alt]="'Fotografía de '+full(p)" /></div></td>
+              <td class="name-cell"><strong>{{surnames(p)}}</strong><small>{{p.tipoper==='A'?'Administrativo':'Público'}}</small></td>
+              <td><span class="state-pill" [class.down]="p.estado===0"><span aria-hidden="true">{{p.estado===1?'●':'○'}}</span> {{p.estado===1?'Activo':'Baja'}}</span></td>
+              <td><button type="button" class="icon-button" [disabled]="busy()" title="Modificar datos" [attr.aria-label]="'Modificar datos de '+full(p)" (click)="open('person',p)">✎</button></td>
+              <td><button type="button" class="icon-button danger" [disabled]="busy() || p.estado===0 || p.login===auth.user()?.username" [title]="p.login===auth.user()?.username?'No puedes dar de baja tu propia cuenta':'Dar de baja'" [attr.aria-label]="'Dar de baja a '+full(p)" (click)="changeState(p,0)">⊖</button></td>
+              <td><button type="button" class="icon-button" [disabled]="busy() || p.estado===1" title="Habilitar persona" [attr.aria-label]="'Habilitar a '+full(p)" (click)="changeState(p,1)">↻</button></td>
+              <td><button type="button" class="icon-button" [disabled]="busy()" title="Visualizar e imprimir" [attr.aria-label]="'Ver ficha de '+full(p)" (click)="open('detail',p)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11h1"/></svg></button></td>
+              <td><button type="button" class="icon-button access-button" [class.has-access]="p.login" [disabled]="busy() || p.estado===0" [title]="p.login?'Con acceso: '+p.login+'. Cambiar contraseña':'Sin acceso. Asignar usuario y contraseña'" [attr.aria-label]="(p.login?'Modificar acceso de ':'Asignar acceso a ')+full(p)" (click)="open('access',p)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path [attr.d]="p.login?'M8 10V7a4 4 0 0 1 8 0v3M9 16l2 2 4-4':'M8 10V7a4 4 0 0 1 7-3M10 14l4 4m0-4-4 4'"/></svg></button></td>
+            </tr>
+          } @empty {<tr><td colspan="8" class="empty">No hay personas que coincidan con los filtros.</td></tr>}
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="list-footer"><p>{{total()}} {{total()===1?'persona':'personas'}} · Página {{page()}} de {{pages()}}</p>
+    <nav class="pagination" aria-label="Paginación de personas">
+      <button type="button" aria-label="Primera página" [disabled]="loading() || page()===1" (click)="load(1)">«</button>
+      <button type="button" aria-label="Página anterior" [disabled]="loading() || page()===1" (click)="load(page()-1)">‹</button>
+      @for(n of pageNumbers();track n){<button type="button" [attr.aria-label]="'Página '+n" [attr.aria-current]="page()===n?'page':null" [class.current]="page()===n" [disabled]="loading() || page()===n" (click)="load(n)">{{n}}</button>}
+      <button type="button" aria-label="Página siguiente" [disabled]="loading() || page()===pages()" (click)="load(page()+1)">›</button>
+      <button type="button" aria-label="Última página" [disabled]="loading() || page()===pages()" (click)="load(pages())">»</button>
+    </nav>
+  </div>
+  <p class="legend">M: modificar · B: dar de baja · H: habilitar · V: visualizar / imprimir · K: datos de acceso</p>
+</section>
+
+@if(modal()==='person'){
+  <app-modal [title]="selected?'Modificar datos de la persona':'Adicionar nueva persona'" [wide]="true" [busy]="busy() || !!confirmation()" (closed)="close()">
+    <form (ngSubmit)="preparePerson()" novalidate [inert]="confirmation() !== null">
+      @if(modalError()){<p class="error-message" role="status">{{modalError()}}</p>}
+      <fieldset class="form-fields" [disabled]="busy()">
+        <div class="form-grid">
+          <label>Cédula <span class="optional">(opcional)</span>
+            <input name="cedula" [(ngModel)]="form.cedula" inputmode="numeric" aria-describedby="ci-help" data-first-focus>
+            <small id="ci-help">7 u 8 dígitos, sin espacios ni ceros al inicio.</small>
+          </label>
+          <label><span>Nombre(s) <span aria-hidden="true">*</span></span><input name="nombre" [(ngModel)]="form.nombre" maxlength="60" required aria-required="true"><small>Hasta 60 caracteres, sin números.</small></label>
+          <label>Apellido paterno<input name="ap" [(ngModel)]="form.ap" maxlength="40"><small>Opcional. Hasta 40 caracteres, sin números.</small></label>
+          <label>Apellido materno<input name="am" [(ngModel)]="form.am" maxlength="40"><small>Opcional. Hasta 40 caracteres, sin números.</small></label>
+          <fieldset class="gender-field"><legend>Género *</legend><label><input type="radio" name="genero" value="M" [(ngModel)]="form.genero"> Masculino</label><label><input type="radio" name="genero" value="F" [(ngModel)]="form.genero"> Femenino</label></fieldset>
+          <label>Tipo personal *<select name="tipoper" [(ngModel)]="form.tipoper"><option value="A">Administrativo</option><option value="P">Público</option></select></label>
+        </div>
+        <div class="photo-field"><div class="form-photo">@if(preview()){<img [src]="preview()" alt="Vista previa de la nueva fotografía">}@else{<app-persona-foto [id]="selected?.codper||0" [foto]="selected?.foto||false" [version]="photoVersion()" />}</div><label>Fotografía<input type="file" accept="image/png,image/jpeg" (change)="selectPhoto($event)"><small>PNG o JPEG, hasta 2 MB. Se usa una imagen genérica si no hay foto.</small></label></div>
+        <div class="phones-heading"><h3>Teléfonos</h3><button class="secondary compact" type="button" (click)="phones.push({value:''})">＋ Agregar teléfono</button></div>
+        <p class="muted" id="phones-help">8 dígitos, sin +591. Para un fijo de Tarija, incluye el 4 y sus siete dígitos locales.</p>
+        @for(phone of phones;track $index){<div class="phone-row"><label class="sr-only" [for]="'telefono-'+$index">Teléfono {{$index+1}}</label><input [id]="'telefono-'+$index" [name]="'telefono-'+$index" [(ngModel)]="phone.value" type="tel" inputmode="numeric" minlength="8" maxlength="8" aria-describedby="phones-help" placeholder="Número telefónico"><button class="icon-button danger" type="button" [attr.aria-label]="'Quitar teléfono '+($index+1)" (click)="phones.splice($index,1)">×</button></div>}
+        @if(!phones.length){<p class="muted">Sin teléfonos registrados.</p>}
+        <p class="muted">* Campos obligatorios.</p>
+        <div class="actions"><button class="primary" type="submit">{{selected?'Modificar':'Guardar'}}</button><button class="secondary" type="button" (click)="close()">Cancelar</button></div>
+      </fieldset>
+    </form>
+  </app-modal>
+}
+
+@if(modal()==='access' && selected){
+  <app-modal [title]="selected.login?'Modificar datos de acceso':'Asignar datos de acceso'" [busy]="busy() || !!confirmation()" (closed)="close()">
+    <form (ngSubmit)="prepareAccess()" novalidate [inert]="confirmation() !== null">
+      <p class="person-name">{{full(selected)}}</p>
+      @if(modalError()){<p class="error-message" role="status">{{modalError()}}</p>}
+      <fieldset class="form-fields access-fields" [disabled]="busy()">
+        <label>Nombre del usuario<input name="login" [(ngModel)]="access.login" maxlength="15" autocomplete="off" [readonly]="!!selected.login" [attr.aria-readonly]="!!selected.login" data-first-focus></label>
+        <small>Hasta 15 caracteres: letras, números, punto y guion bajo. Sin espacios.</small>
+        @if(selected.login){<small>El nombre de usuario no se puede modificar.</small>}
+        <label>Contraseña<input name="password" [(ngModel)]="access.password" [type]="showPassword?'text':'password'" autocomplete="new-password" maxlength="72"></label>
+        <label>Repetir contraseña<input name="repetir" [(ngModel)]="access.repetirPassword" [type]="showPassword?'text':'password'" autocomplete="new-password" maxlength="72"></label>
+        <label class="show-password"><input type="checkbox" name="mostrar" [(ngModel)]="showPassword"> Mostrar contraseñas</label>
+        <p class="muted">Mínimo 12 caracteres y máximo 72 bytes UTF-8. Las dos contraseñas deben coincidir.</p>
+        <div class="actions"><button class="primary" type="submit">{{selected.login?'Modificar':'Guardar'}}</button><button class="secondary" type="button" (click)="close()">Cancelar</button></div>
+      </fieldset>
+    </form>
+  </app-modal>
+}
+
+@if(modal()==='detail' && selected){
+  <app-modal title="Ficha de persona" [wide]="true" [busy]="printing()" (closed)="close()">
+    <article #sheet class="person-sheet">
+      <p class="sheet-brand">BIBLIOTECA LEMONS · FICHA DE PERSONA</p>
+      <div class="detail-photo"><app-persona-foto #detailAvatar [id]="selected.codper" [foto]="selected.foto" [version]="photoVersion()" /></div>
+      <h2>{{full(selected)}}</h2>
+      <dl><dt>Código</dt><dd>{{selected.codper}}</dd><dt>Cédula</dt><dd>{{selected.cedula||'No registrada'}}</dd><dt>Nombre(s)</dt><dd>{{selected.nombre}}</dd><dt>Apellido paterno</dt><dd>{{selected.ap||'No registrado'}}</dd><dt>Apellido materno</dt><dd>{{selected.am||'No registrado'}}</dd><dt>Género</dt><dd>{{selected.genero==='M'?'Masculino':'Femenino'}}</dd><dt>Tipo personal</dt><dd>{{selected.tipoper==='A'?'Administrativo':'Público'}}</dd><dt>Estado</dt><dd>{{selected.estado===1?'Activo':'Baja'}}</dd><dt>Cuenta de acceso</dt><dd>{{selected.login||'Sin cuenta asignada'}}@if(selected.login && selected.estadoUsuario===0){ (desactivada)}</dd></dl>
+      <h3>Teléfonos</h3><ul>@for(phone of selected.telefonos;track phone){<li>{{phone}}</li>}@empty{<li>Sin teléfonos registrados.</li>}</ul>
+      <p class="muted">Fecha de consulta: {{auth.fecha()}}</p>
+    </article>
+    @if(modalError()){<p class="error-message" role="status">{{modalError()}}</p>}
+    <div class="actions"><button class="primary" type="button" [disabled]="printing() || detailAvatar.loading()" (click)="print()">Imprimir</button><button class="secondary" type="button" [disabled]="printing()" (click)="close()">Cerrar</button></div>
+  </app-modal>
+}
+
+@if(confirmation();as c){
+  <app-modal [title]="c.title" [busy]="busy()" (closed)="cancelConfirmation()">
+    <p class="confirm-text">{{c.text}}</p><div class="actions"><button class="primary" type="button" [disabled]="busy()" (click)="accept()">{{busy()?'Guardando…':'Aceptar'}}</button><button class="secondary" type="button" [disabled]="busy()" (click)="cancelConfirmation()" data-first-focus>Cancelar</button></div>
+  </app-modal>
+}

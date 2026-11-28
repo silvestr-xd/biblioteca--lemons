@@ -1,0 +1,83 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Biblioteca Lemons</ion-title>
+    <ion-button slot="end" fill="clear" [disabled]="saliendo()" (click)="salir()">
+      {{ saliendo() ? 'Saliendo…' : 'Cerrar sesión' }}
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="loans-layout">
+    <h1>Mis préstamos</h1>
+    @if (errorSalida()) { <p class="error" role="alert">{{ errorSalida() }}</p> }
+
+    @if (lista(); as datos) {
+    @if (datos.total > 0) {
+    <p class="count" role="status">
+      {{ datos.total }} {{ datos.total === 1 ? 'préstamo registrado' : 'préstamos registrados' }}
+    </p>
+    <ul class="loans">
+      @for (prestamo of datos.registros; track prestamo.codp) {
+      <li class="loan">
+        <button class="loan-summary" type="button" [attr.aria-expanded]="abierto() === prestamo.codp"
+          [attr.aria-controls]="'libros-' + prestamo.codp" (click)="alternar(prestamo.codp)">
+          <span class="loan-title">
+            Préstamo {{ prestamo.codp }}
+            <span aria-hidden="true">{{ abierto() === prestamo.codp ? '−' : '+' }}</span>
+          </span>
+          <span>Registrado el {{ prestamo.fecha | date:'dd/MM/yyyy' }}</span>
+          <span>Del {{ prestamo.fini | date:'dd/MM/yyyy' }} al {{ prestamo.ffin | date:'dd/MM/yyyy' }}</span>
+          <span>
+            {{ prestamo.tipopres === 2 ? 'En sala' : 'A domicilio' }} ·
+            {{ prestamo.cantidad }} {{ prestamo.cantidad === 1 ? 'ejemplar' : 'ejemplares' }}
+          </span>
+          <strong>{{ prestamo.estado === 0 ? 'Anulado' : prestamo.pendientes ? 'Pendiente de devolución' : 'Devuelto'
+            }}</strong>
+        </button>
+        <section class="loan-detail" [id]="'libros-' + prestamo.codp" [hidden]="abierto() !== prestamo.codp"
+          [attr.aria-label]="'Libros del préstamo ' + prestamo.codp">
+          @if (abierto() === prestamo.codp) {
+          @if (detalle(); as ficha) {
+          <ul class="books">
+            @for (libro of ficha.ejemplares; track libro.codinv) {
+            <li>
+              <strong>{{ libro.titulo }}</strong>
+              <span>Inventario {{ libro.codinv }} · {{ libro.situacion }}</span>
+            </li>
+            } @empty {
+            <li>Este préstamo no tiene ejemplares registrados.</li>
+            }
+          </ul>
+          } @else if (errorDetalle()) {
+          <p class="error" role="alert">{{ errorDetalle() }}</p>
+          <ion-button fill="clear" (click)="reintentarDetalle(prestamo.codp)">Reintentar</ion-button>
+          } @else {
+          <p role="status">Cargando libros…</p>
+          }
+          }
+        </section>
+      </li>
+      }
+    </ul>
+
+    @if (datos.totalPaginas > 1) {
+    <nav class="pagination" aria-label="Paginación de préstamos">
+      <ion-button fill="outline" [disabled]="datos.pagina <= 1"
+        (click)="cargarPagina(datos.pagina - 1)">Anterior</ion-button>
+      <span>{{ datos.pagina }} de {{ datos.totalPaginas }}</span>
+      <ion-button fill="outline" [disabled]="datos.pagina >= datos.totalPaginas"
+        (click)="cargarPagina(datos.pagina + 1)">Siguiente</ion-button>
+    </nav>
+    }
+    } @else {
+    <p class="notice" role="status">Todavía no tienes préstamos.</p>
+    }
+    } @else if (errorLista()) {
+    <p class="error" role="alert">{{ errorLista() }}</p>
+    <ion-button fill="outline" (click)="cargarPagina()">Reintentar</ion-button>
+    } @else {
+    <p role="status">Consultando tus préstamos…</p>
+    }
+  </main>
+</ion-content>

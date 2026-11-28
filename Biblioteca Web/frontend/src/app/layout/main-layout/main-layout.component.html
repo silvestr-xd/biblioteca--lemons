@@ -1,0 +1,67 @@
+<a class="skip" href="#contenido">Ir al contenido</a>
+<div class="shell">
+    <aside [class.open]="menu()" id="menu-lateral" aria-label="Menú principal">
+        <a class="brand" routerLink="/" (click)="go()" aria-label="Biblioteca Lemons, inicio"><span class="mark"
+                aria-hidden="true">L</span><span>Biblioteca<small>LEMONS</small></span></a>
+        <p class="caption">MENÚ PRINCIPAL</p>
+        <a class="nav" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"
+            (click)="go()">Inicio</a>
+        @if(!user()) { <button class="nav" (click)="open()">Acceder a mi cuenta <span
+                aria-hidden="true">↗</span></button> }
+        @if(user()) {
+        <a class="nav" routerLink="/mis-prestamos" routerLinkActive="active" (click)="go()">Mis préstamos</a>
+        @for(group of user()!.menus; track group.codm) {
+        <section class="menu-group" [attr.aria-label]="group.nombre">
+            <h2><span class="group-icon" aria-hidden="true">{{group.nombre.charAt(0)}}</span>{{group.nombre}}</h2>
+            @for(process of group.procesos; track process.codp) {
+            <a class="process-link" [routerLink]="process.enlace" routerLinkActive="active"
+                (click)="go()">{{process.nombre}}</a>
+            } @empty { <p class="empty-menu">Sin opciones activas.</p> }
+        </section>
+        } @empty { <p class="empty-menu">No hay menús asignados al rol activo.</p> }
+        }
+        <div class="aside-bottom">Un espacio para aprender.<br><strong>Un mundo por descubrir.</strong></div>
+    </aside>
+    @if(menu()){<button class="scrim" aria-label="Cerrar menú" (click)="menu.set(false)"></button>}
+    <div class="page">
+        <header>
+            <button class="toggle" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()"
+                aria-controls="menu-lateral" aria-label="Mostrar u ocultar menú">☰</button>
+
+            <span class="date">{{ fecha() }}</span>
+
+            <div class="account" (keydown.escape)="profileOpen.set(false)">
+                <label class="role-picker">Rol
+                    <select aria-label="Rol activo" [disabled]="!user() || busy() || !user()!.roles.length"
+                        [value]="user()?.rolActivo ?? ''" (change)="role($any($event.target).value)">
+                        @if(!user()?.rolActivo){<option value="" disabled>{{user()?'Seleccionar rol':'Invitado'}}
+                        </option>}
+                        @for(r of user()?.roles ?? []; track r.codr){<option [value]="r.codr">{{r.nombre}}</option>}
+                    </select>
+                </label>
+                <button class="profile" [disabled]="checking() || busy()" (click)="profileOpen.set(!profileOpen())"
+                    [attr.aria-expanded]="profileOpen()" aria-controls="user-panel">
+                    <img class="avatar" [src]="auth.photo()" alt=""><span>{{user()?.user || 'Invitado'}}</span>
+                </button>
+                @if(profileOpen()) {
+                <section id="user-panel" class="user-panel" aria-label="Cuenta de usuario">
+                    <div class="profile-photo"><img [src]="auth.photo()" alt="Fotografía del usuario">
+                        @if(user()){<button type="button" (click)="photo()">Cambiar foto</button>}
+                    </div>
+                    <div><strong>{{user()?.user || 'Invitado'}}</strong>
+                        <p>{{user()?.username || 'Accede a Biblioteca Lemons'}}</p>
+                    </div>
+                    <button class="primary" [disabled]="busy()"
+                        (click)="user()?logout():open()">{{user()?'Desconectar':'Conectarse'}}</button>
+                </section>
+                }
+            </div>
+        </header>
+        <main id="contenido">
+            @if(notice()){<p class="notice" role="status">{{notice()}}</p>}
+            <router-outlet />
+        </main>
+    </div>
+</div>
+@if(loginOpen()){<app-login (closed)="loginOpen.set(false)" (signedIn)="signedIn()" />}
+@if(photoOpen() && user()){<app-photo (closed)="photoOpen.set(false)" />}

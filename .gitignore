@@ -1,0 +1,13 @@
+.entrega/
+Biblioteca-Lemons.zip
+
+node_modules/
+.angular/
+dist/
+target/
+.local/
+uploads/
+.idea/
+.env
+.env.*
+*.log
